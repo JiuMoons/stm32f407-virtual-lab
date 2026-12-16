@@ -1,0 +1,26 @@
+{
+  "name": "f407-jh-sim",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "check": "vue-tsc --noEmit",
+    "build": "npm run check && vite build",
+    "test": "vitest run",
+    "bench": "vite build --mode bench && node dist/bench/bus.js"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.4.2"
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  }
+}
