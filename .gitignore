@@ -1,0 +1,32 @@
+# 依赖与构建产物
+node_modules/
+dist/
+coverage/
+.vite/
+
+# 日志
+*.log
+npm-debug.log*
+
+# 环境变量与密钥
+.env
+.env.*
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Keil 编译中间产物（测试固件目录下）
+firmware/**/Objects/
+firmware/**/Listings/
+firmware/**/DebugConfig/
+firmware/**/RTE/
+*.o
+*.d
+*.axf
+*.crf
+*.lst
+*.map.bak
+*.uvguix.*
