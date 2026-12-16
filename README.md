@@ -4,7 +4,7 @@ Node.js 24 下运行 `npm ci`、`npm run dev`，打开终端给出的本地网�
 
 示例 [led.hex](public/led.hex) 使用 ARM GNU GCC 14.2.1 -Os 编译。装好 arm-none-eabi-gcc 和 binutils 后用 `sh firmware/build.sh` 重新生成并查看反汇编。启动代码复制 .data、清零 .bss。LED1 软件延时翻转，按住 KEY1 强制亮，KEY2/3 控制 LED2/3。速度取决于 Worker 调度。
 
-Keil MDK5 可尝试将 [main.c](firmware/main.c) 加入 STM32F407ZGTx 工程，使用 Keil 自带启动文件，不加入本示例的 GCC start.c。选择 Output → Create HEX File。当前没有实际验证 ARMCC5/6 的启动库和 scatter 路径。遇到停止请提供 HEX、编译器版本、优化级别及可选的 MAP 或反汇编。
+Keil MDK5 可尝试将 [main.c](firmware/main.c) 加入 STM32F407ZGTx 工程，使用 Keil 自带启动文件，不加入本示例的 GCC start.c。选择 Output → Create HEX File。已用一份真实 ARMCC 5.06u7 -O0 点灯 HEX 从复位跑通 SystemInit、scatter-loading、ZI 清零、堆栈与 FPSCR 初始化及三灯亮灭。原始 80000000 次延时约需执行 4 亿条指令，请耐心等待。该样本不随仓库分发，未验证其他运行库或 ARMCC6。遇到停止请提供 HEX、编译器版本、优化级别及可选的 MAP 或反汇编。
 
 ## 安装与验证
 
@@ -46,7 +46,7 @@ npm run build
 | Flash | 简化 | 密钥、8/16/32 位编程、12 扇区及整片擦除、nWRP、BSY、错误和中断请求 |
 | SysTick | 简化 | 24 位计数、两类时钟、COUNTFLAG 与挂起请求，无异常入口 |
 | 板级、FSMC、SRAM、LCD | 简化 | 接线、按键、NE3 镜像和 NE4 译码。无 BCR 寄存器、MBKEN 行为、器件存储或画面 |
-| CPU、SCB | 简化 | Thumb 算术、跳转、栈、访存、IT、部分宽指令与特殊寄存器。一步一周期，SysTick 申请异常时停机。无 FPU、DSP、NVIC、异常入口或完整运行库覆盖 |
+| CPU、SCB | 简化 | Thumb 算术、跳转、栈、访存、IT、部分宽指令与特殊寄存器。一步一周期，SysTick 申请异常时停机。支持 ADR.W、ADDW、SUBW 和 CPACR 权限检查下的 VMSR FPSCR。无浮点算术、DSP、NVIC、异常入口或完整运行库覆盖 |
 | RCC、PWR、GPIO | 简化 | 启动寄存器、立即就绪、时钟门控和按键/LED 数字 IO。无精确时钟树、复用路由、锁定、SYSCFG 或 EXTI |
 | TIM、IWDG、WWDG、USART、DMA、ADC、I2C、SPI、CAN | 未实现 | 未挂接控制器或外部器件 |
 | SDIO、ETH、OTG、DCMI、I2S、DAC、RNG、RTC、CRC | 未实现 | 占位寄存器尚未挂接 |

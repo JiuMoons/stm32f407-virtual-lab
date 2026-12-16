@@ -127,7 +127,7 @@ export class Machine {
         reg('CPUID', 0, 0x410fc241, 0),
         reg('VTOR', 8, 0, 0xffffff80),
         reg('CCR', 20, 0x200),
-        reg('CPACR', 136),
+        reg('CPACR', 136, 0, 0x00f00000),
       ]),
     )
     b.attach('PWR', new RegisterBank(cpu, base.PWR, [reg('CR', 0, 0x4000), reg('CSR', 4, 0x4000)]))

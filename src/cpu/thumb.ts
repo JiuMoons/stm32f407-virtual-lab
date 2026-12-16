@@ -1,4 +1,4 @@
-import { Bus, hex32, type Width } from '../index'
+import { base, Bus, hex32, type Width } from '../index'
 const signed = (x: number, n: number) => (x << (32 - n)) >> (32 - n)
 const rol = (x: number, n: number) => (x << n) | (x >>> (32 - n))
 const unsupported = (): never => {
@@ -7,6 +7,7 @@ const unsupported = (): never => {
 
 // ARMv7-M Thumb 子集。pc 保持当前指令地址直至提交，供总线诊断使用。
 export class Thumb {
+  fpscr = 0
   readonly bus = new Bus(this)
   readonly r = new Uint32Array(16)
   readonly special = new Uint32Array(32)
@@ -44,6 +45,7 @@ export class Thumb {
   }
   reset() {
     this.bus.reset()
+    this.fpscr = 0
     this.special.fill(0)
     this.bank = [0, 0]
     this.it = this.count = 0
@@ -273,6 +275,25 @@ export class Thumb {
       y = r[m]!
     const imm = ((h & 1024) << 1) | (((l >> 12) & 7) << 8) | (l & 255)
     const amount = ((l >> 12) & 7) * 4 + ((l >> 6) & 3)
+    // ARMv7-M ADDW/SUBW T4: i:imm3:imm8 是无符号常量，不做 ThumbExpandImm。
+    // Rn=PC 对应 ADR.W，流水线 PC 先加 4 再向下对齐。
+    const plain = h & 0xfbf0
+    if (!(l & 0x8000) && (plain === 0xf200 || plain === 0xf2a0)) {
+      if (d === 15) unsupported()
+      const origin = b === 15 ? (this.pc + 4) & ~3 : x
+      r[d] = plain === 0xf200 ? origin + imm : origin - imm
+      return
+    }
+    // PM0214 §4.6: CP10/CP11 权限必须一致。FPSCR 保留位读零。
+    if (h === 0xeee1 && (l & 0x0fff) === 0x0a10) {
+      if (t === 13 || t === 15) unsupported()
+      const cp = (this.bus.read(base.SCB + 0x88, 4) >>> 20) & 15
+      if (cp !== 15 && !(cp === 5 && !(this.special[20]! & 1))) {
+        throw Error('UsageFault NOCP：CPACR 未授权 CP10/CP11')
+      }
+      this.fpscr = (r[t]! & 0xf7c0009f) >>> 0
+      return
+    }
     if (h === 0xf3af && l === 0x8000) return
     if (h === 0xf3bf && [0x8f4f, 0x8f5f, 0x8f6f].includes(l)) return
     if (h === 0xf3ef || (h & 0xfff0) === 0xf380) {
